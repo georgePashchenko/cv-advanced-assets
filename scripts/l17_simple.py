@@ -116,6 +116,68 @@ def s18_export():
     c.save("p18_export_cards.png")
 
 
+def panel(name, items, w=248, h=220):
+    """Side fact panel: three blocks (caps header, big value, one-line explanation) in one card."""
+    c = Canvas(w, h)
+    c.rect(0.5, 0.5, w - 1, h - 1, CARD, r=8, ec=GR, lw=0.6)
+    bh = h / len(items)
+    for i, (hd, val, col, body) in enumerate(items):
+        top = h - i * bh
+        if i:
+            c.rect(12, top, w - 24, 0.6, GR)
+        c.t(14, top - 15, hd, 7.5, GY, mono=True, bold=True)
+        c.t(14, top - 37, val, 19 if len(val) < 14 else 16, col, bold=True)
+        c.t(14, top - 59, body, 8.8, FG)
+    c.save(name)
+
+
+def strip(name, cols, w=648, h=36, box=True):
+    """Row of short facts under a figure: (caps header, text) per column."""
+    c = Canvas(w, h)
+    cw = w / len(cols)
+    for i, (hd, body) in enumerate(cols):
+        x = i * cw
+        if not box:
+            c.t(x + cw / 2, h / 2, body, 9, FG, ha="center"); continue
+        c.rect(x + 2, 1, cw - 4, h - 2, CARD, r=6, ec=GR, lw=0.6)
+        if hd:
+            c.t(x + 12, h - 11, hd, 7, GY, mono=True, bold=True)
+            c.t(x + 12, 11, body, 8.8, FG)
+        else:
+            c.t(x + 12, h / 2, body, 9, FG)
+    c.save(name)
+
+
+def facts():
+    panel("f12_tops.png", [("ЗАЯВЛЕНО · ORIN NX", "157 TOPS", GY, "GPU + DLA, розріджений INT8"),
+                           ("БАЧИТЬ FP16-ENGINE", "≈ 19 TOPS", TE, "лише GPU, dense, FP16 — оцінка ÷2"),
+                           ("4-ТА ЗНИЖКА", "завантаження", OR, "batch 1, малі шари, межа пам'яті")])
+    panel("f16_parity.png", [("OPENVINO CPU · ТИПОВО bf16", "98.8 → 100 %", OR, "збіг детекцій, коли явно f32"),
+                             ("TENSORRT «FP32» = TF32", "99.8 → 100 %", OR, "збіг без TF32; FP16 — 99.8 %"),
+                             ("КРИТЕРІЙ ЗВІРКИ", "IoU ≥ 0.9", TE, "і той самий клас; малі цілі окремо")])
+    panel("f22_runtimes.png", [("TENSORRT FP16", "0.62 мс", TE, "злиті шари, без Python між шарами"),
+                               ("ORT CUDA · NUMPY-ВХІД", "6.6 мс", OR, "копії 4.9 МБ туди і 2.8 МБ назад"),
+                               ("ORT CUDA · IOBINDING", "1.66 мс", TE, "той самий граф, буфери на GPU")])
+    panel("f26_copies.png", [("ВХІД · CPU → GPU", "3.16 → 0.84 мс", TE, "uint8 1.2 МБ, ÷255 уже на GPU"),
+                             ("ВИХІД · GPU → CPU", "1.78 → 0.01 мс", TE, "готові бокси 7 КБ замість 2.8 МБ"),
+                             ("PINNED-ПАМ'ЯТЬ", "+2…7 %", GY, "стеля — PCIe x1, ≈ 1.5 ГБ/с")])
+    panel("f32_watts.png", [("30 КАДР/С · 640 PX", "46 → 39 Вт", TE, "−15 % понад простій, PyTorch → TRT"),
+                            ("МАКСИМАЛЬНИЙ ТЕМП", "0.42 → 0.10 Дж", TE, "на кадр ×4, але камера дає 30"),
+                            ("ЧОМУ ТАК МАЛО", "55–62 Вт", OR, "GPU бере навіть при 2–5 % роботи")])
+    panel("f33_thermal.png", [("ВИМІРЯНО · RTX 5090", "−0.7 % FPS", TE, "3 хв: 31 → 66 °C, τ ≈ 57 с"),
+                              ("МОДЕЛЬ · ЗАКРИТИЙ КОРПУС", "−49 % FPS", OR, "25 Вт: поріг 85 °C через 198 с"),
+                              ("МОДЕЛЬ · РАДІАТОР + ОБДУВ", "0 % FPS", TE, "плато ≈ 73 °C, нижче порогу")])
+    strip("f05_why.png", [("", "Orin NX проти Nano: TOPS ×2.3, FPS ×1.1"),
+                          ("", "просили TensorRT — сесія мовчки на CUDA"),
+                          ("", "engine ×4.7, а кадр лише ×1.4")], w=638, h=24, box=False)
+    strip("f14_map.png", [("ФІКСУЄМО В ЕКСПОРТІ", "opset, форми, NMS, ÷255 і RGB"),
+                          ("INT8 ПРИХОДИТЬ ГОТОВИМ", "вузли Q/DQ із заняття 16"),
+                          ("У GIT", "ONNX і команда збирання; engine — ні")])
+    strip("f20_versions.png", [("TENSORRT 11.4.1", "на Jetson — лише з JetPack 7.2.2"),
+                               ("JETPACK 7.2.1 · 6.2", "TensorRT 10.16.2 · 10.3"),
+                               ("«ПЕРЕНОСНИЙ» ENGINE", "+15 % затримки")])
+
+
 def memes():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     sys.argv = [sys.argv[0], os.path.join(ROOT, "lesson12")]
