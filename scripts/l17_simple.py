@@ -65,10 +65,17 @@ def s11_hailo():
             c.t(x + 10, y + h * 0.28, val, 15, tc, bold=True)
         x += v * sx
     c.t(x0 - 12, y + h / 2, "25.2 мс", 22, WH, ha="right", bold=True)
-    c.t(x0 - 12, y + h / 2 - 20, "зараз", 9, GY, ha="right")
-    # what-ifs
-    for yy, v, col, lab, gain in ((84, 11.4, TE, "без JPEG-декоду\n(кадр з ISP камери)", "×2.2"),
-                                  (30, 15.4, GY, "NPU рахує\nза 0 мс", "×1.6")):
+    c.t(x0 - 12, y + h / 2 - 20, "кадр із файлу JPEG", 9, GY, ha="right")
+    # measured camera mode (NV12 from ISP, no JPEG): pre 2.27 + Hailo 10.99 (PCIe Gen2) + post 0.16 = 13.4 ms
+    yy = 84; x = x0
+    for v, col in ((2.27, OR), (10.99, TE), (0.16, GR)):
+        c.rect(x, yy, v * sx - 1.0, 30, col); x += v * sx
+    c.t(x0 + 2.27 * sx + 8, yy + 15, "Hailo-8 · 11.0", 9.5, DK, bold=True)
+    c.t(x + 10, yy + 15, "×1.9", 22, TE, bold=True)
+    c.t(x + 70, yy + 15, "13.4 мс · виміряно", 11, FG)
+    c.t(x0 - 12, yy + 15, "кадр із камери NV12\n(без JPEG, PCIe Gen2)", 9.5, FG, ha="right", linespacing=1.15)
+    # what-if
+    for yy, v, col, lab, gain in ((30, 15.4, GY, "NPU рахує\nза 0 мс", "×1.6"),):
         c.rect(x0, yy, v * sx, 30, col)
         c.t(x0 + v * sx + 10, yy + 15, gain, 22, col, bold=True)
         c.t(x0 + v * sx + 70, yy + 15, f"{v} мс", 11, FG)
