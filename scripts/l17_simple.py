@@ -167,9 +167,9 @@ def facts():
     panel("f33_thermal.png", [("ВИМІРЯНО · RTX 5090", "−0.7 % FPS", TE, "3 хв: 31 → 66 °C, τ ≈ 57 с"),
                               ("МОДЕЛЬ · ЗАКРИТИЙ КОРПУС", "−49 % FPS", OR, "25 Вт: поріг 85 °C через 198 с"),
                               ("МОДЕЛЬ · РАДІАТОР + ОБДУВ", "0 % FPS", TE, "плато ≈ 73 °C, нижче порогу")])
-    strip("f05_why.png", [("", "Orin NX проти Nano: TOPS ×2.3, FPS ×1.1"),
-                          ("", "просили TensorRT — сесія мовчки на CUDA"),
-                          ("", "engine ×4.7, а кадр лише ×1.4")], w=638, h=24, box=False)
+    for i, t in enumerate(["Orin NX проти Nano: TOPS ×2.3, FPS ×1.1", "просили TensorRT — сесія мовчки на CUDA",
+                           "engine ×4.7, а кадр лише ×1.4"]):
+        c = Canvas(187, 22); c.rect(0, 0, 187, 22, CARD); c.t(93.5, 11, t, 8.3, FG, ha="center"); c.save(f"f05_why{i}.png")
     strip("f14_map.png", [("ФІКСУЄМО В ЕКСПОРТІ", "opset, форми, NMS, ÷255 і RGB"),
                           ("INT8 ПРИХОДИТЬ ГОТОВИМ", "вузли Q/DQ із заняття 16"),
                           ("У GIT", "ONNX і команда збирання; engine — ні")])
