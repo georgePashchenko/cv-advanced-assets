@@ -178,6 +178,22 @@ def facts():
                                ("«ПЕРЕНОСНИЙ» ENGINE", "+15 % затримки")])
 
 
+def f10_frames():
+    """Whole frame from camera (NV12 → detections), p50, our boards."""
+    w, h = 312, 142
+    c = Canvas(w, h)
+    c.rect(0.5, 0.5, w - 1, h - 1, CARD, r=8, ec=GR, lw=0.6)
+    c.t(12, h - 13, "КАДР ІЗ КАМЕРИ → ДЕТЕКЦІЇ · НАШ ЗАМІР · p50", 7, GY, mono=True, bold=True)
+    rows = [("Orin Nano · TRT FP16 · jetson_clocks", "YOLO26n", 9.5, TE), ("Pi 5 + Hailo-8 · PCIe Gen3", "YOLOv8s", 12.1, TE),
+            ("Orange Pi 5 · NPU INT8 · 1 ядро", "YOLO26n", 32.1, TE), ("Pi 5 · лише CPU · NCNN", "YOLO26n", 70.9, OR)]
+    for i, (lab, m, v, col) in enumerate(rows):
+        y = h - 38 - i * 28
+        c.t(12, y + 5, lab, 8.6, FG); c.t(12, y - 7, m, 7, GY, mono=True)
+        c.rect(196, y - 8, 52 * min(v, 70.9) / 70.9 + 2, 16, col)
+        c.t(w - 12, y, f"{v:.1f} мс", 10.5, col, ha="right", bold=True)
+    c.save("f10_frames.png")
+
+
 def memes():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     sys.argv = [sys.argv[0], os.path.join(ROOT, "lesson12")]
