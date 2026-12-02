@@ -125,8 +125,15 @@ def boyfriend():
     return im
 
 
+def boromir():
+    im = load("boromir", 2.4)
+    put(im, (0.02, 0.01, 0.98, 0.24), "Не можна просто так взяти", valign="top")
+    put(im, (0.02, 0.74, 0.98, 0.99), "і звітувати середнє", valign="bottom")
+    return im
+
+
 if __name__ == "__main__":
-    for fn in (drake, gru, anakin, cat, fine, pigeon, boyfriend):
+    for fn in (drake, gru, anakin, cat, fine, pigeon, boyfriend, boromir):
         im = fn()
         im.thumbnail((1400, 1400))
         im.save(os.path.join(OUT, f"c_{fn.__name__}.jpg"), quality=92)
